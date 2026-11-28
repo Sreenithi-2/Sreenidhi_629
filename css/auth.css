@@ -1,0 +1,369 @@
+/* ==========================================================================
+   THIRAN (திறன்) - Authentication Pages Styling (Login & Register)
+   ========================================================================== */
+
+.auth-page {
+    min-height: calc(100vh - var(--nav-height));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    background: radial-gradient(circle at top right, rgba(20, 184, 166, 0.08) 0%, transparent 60%),
+                radial-gradient(circle at bottom left, rgba(8, 126, 139, 0.06) 0%, transparent 50%),
+                var(--bg-page);
+}
+
+.auth-wrapper {
+    width: 100%;
+    max-width: 1020px;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--elevated-shadow);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    transition: var(--transition);
+}
+
+/* Left Branded Side Banner */
+.auth-banner {
+    background: linear-gradient(135deg, #087E8B 0%, #065B64 50%, #04383D 100%);
+    color: #FFFFFF;
+    padding: 3.5rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-banner::before {
+    content: '';
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.35) 0%, transparent 70%);
+    top: -100px;
+    right: -100px;
+    border-radius: 50%;
+}
+
+.auth-banner::after {
+    content: '';
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    bottom: -60px;
+    left: -60px;
+    border-radius: 50%;
+}
+
+.auth-banner-content {
+    position: relative;
+    z-index: 2;
+}
+
+.auth-banner-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
+.auth-banner-logo .brand-icon {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+}
+
+.auth-banner-logo .brand-name {
+    color: #FFFFFF;
+}
+
+.auth-banner-logo .brand-tamil-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.auth-banner-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    color: #FFFFFF;
+}
+
+.auth-banner-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #E2E8F0;
+    margin-bottom: 2rem;
+}
+
+.auth-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.auth-feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.92rem;
+    color: #F1F5F9;
+}
+
+.auth-feature-item i {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(20, 184, 166, 0.3);
+    color: #14B8A6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.auth-banner-footer {
+    position: relative;
+    z-index: 2;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.85rem;
+    color: #CBD5E1;
+}
+
+/* Right Form Section */
+.auth-form-container {
+    padding: 3.5rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-header {
+    margin-bottom: 1.75rem;
+}
+
+.auth-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.4rem;
+}
+
+.auth-subtitle {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+}
+
+/* Form Groups & Inputs */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.form-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+    transition: var(--transition);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.78rem 1rem 0.78rem 2.75rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-size: 0.92rem;
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    border-color: var(--primary-teal);
+    box-shadow: 0 0 0 3px rgba(8, 126, 139, 0.12);
+}
+
+.form-control:focus + .input-icon,
+.input-wrapper:focus-within .input-icon {
+    color: var(--primary-teal);
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 0.85rem;
+    color: var(--text-muted);
+    padding: 0.4rem;
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+.password-toggle-btn:hover {
+    color: var(--text-main);
+}
+
+.form-control.is-invalid {
+    border-color: var(--danger);
+    background-color: var(--danger-light);
+}
+
+.field-error-msg {
+    font-size: 0.78rem;
+    color: var(--danger);
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.field-error-msg.visible {
+    display: flex;
+}
+
+/* Remember Me & Forgot Password Row */
+.form-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    margin-top: -0.25rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+    accent-color: var(--primary-teal);
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.forgot-password-link {
+    color: var(--primary-teal);
+    font-weight: 600;
+}
+
+.forgot-password-link:hover {
+    text-decoration: underline;
+}
+
+.auth-submit-btn {
+    margin-top: 0.5rem;
+    padding: 0.85rem;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+}
+
+.auth-switch-text {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.auth-switch-text a {
+    color: var(--primary-teal);
+    font-weight: 700;
+}
+
+.auth-switch-text a:hover {
+    text-decoration: underline;
+}
+
+.auth-demo-notice {
+    margin-top: 1.5rem;
+    padding: 0.75rem;
+    background: var(--surface-hover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* Password Strength Indicator */
+.password-strength-bar {
+    height: 4px;
+    width: 100%;
+    background: var(--border-color);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-top: 0.35rem;
+    display: none;
+}
+
+.password-strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints for Auth Pages
+   ========================================================================== */
+@media (max-width: 900px) {
+    .auth-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+
+    .auth-banner {
+        display: none; /* Mobile/tablet focuses cleanly on the form */
+    }
+
+    .auth-form-container {
+        padding: 2.5rem 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 1.5rem 1rem;
+    }
+
+    .auth-form-container {
+        padding: 2rem 1.25rem;
+    }
+
+    .auth-title {
+        font-size: 1.5rem;
+    }
+}

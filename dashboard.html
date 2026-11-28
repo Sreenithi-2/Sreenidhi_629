@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Personalized student learning dashboard on THIRAN (திறன்). Track enrolled courses, completion analytics, weekly activity, and continue lessons.">
+    <title>Student Dashboard | THIRAN (திறன்) - Learn. Grow. Shine.</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@500;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/courses.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <!-- Site Header -->
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="brand-titles">
+                    <span class="brand-name">THIRAN <span class="brand-tamil-badge">திறன்</span></span>
+                    <span class="brand-tagline-mini">Learn. Grow. Shine.</span>
+                </div>
+            </a>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="courses.html" class="nav-link">Courses</a>
+                <a href="dashboard.html" class="nav-link active">Dashboard</a>
+                <a href="my-learning.html" class="nav-link">My Learning</a>
+                <a href="profile.html" class="nav-link">Profile</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <!-- Rendered dynamically by main.js with user avatar -->
+                <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Main Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar Backdrop on Mobile -->
+        <div class="sidebar-overlay"></div>
+
+        <!-- Responsive Dashboard Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div>
+                <!-- User Quick Info -->
+                <div class="sidebar-user-card">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80" alt="Student Avatar" class="sidebar-avatar" id="sidebarUserAvatar">
+                    <div class="sidebar-user-meta">
+                        <div class="sidebar-user-name" id="sidebarUserName">Student</div>
+                        <div class="sidebar-user-role"><i class="fas fa-user-graduate"></i> Enrolled Student</div>
+                    </div>
+                </div>
+
+                <!-- Navigation List -->
+                <nav class="sidebar-nav-list">
+                    <a href="dashboard.html" class="sidebar-nav-item active">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                    <a href="courses.html" class="sidebar-nav-item">
+                        <i class="fas fa-compass"></i> Explore Courses
+                    </a>
+                    <a href="my-learning.html" class="sidebar-nav-item">
+                        <i class="fas fa-book-reader"></i> My Learning
+                    </a>
+                    <a href="profile.html" class="sidebar-nav-item">
+                        <i class="fas fa-user-circle"></i> My Profile
+                    </a>
+                    <a href="profile.html#settings" class="sidebar-nav-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <a href="#communityBlogsSection" class="sidebar-nav-item" id="sidebarBlogsLink">
+                        <i class="fas fa-feather-alt"></i> Community Blogs
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="sidebar-bottom-actions">
+                <button class="sidebar-logout-btn" id="sidebarLogoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-main" id="dashboardMainView">
+            <!-- Mobile Toggle Button -->
+            <button class="mobile-sidebar-toggle-btn" aria-label="Open sidebar menu">
+                <i class="fas fa-bars"></i> Dashboard Menu
+            </button>
+
+            <!-- Personalized Welcome Banner -->
+            <section class="dashboard-welcome-banner">
+                <div class="welcome-banner-content">
+                    <span class="welcome-tamil-badge">
+                        திறன் மூலம் உன் எதிர்காலத்தை உருவாக்கு
+                    </span>
+                    <h1 class="welcome-title" id="dashboardGreeting">Welcome! 👋</h1>
+                    <p class="welcome-subtitle" id="dashboardSubtitle">
+                        Track your courses, finish your daily target, and unlock your potential with THIRAN.
+                    </p>
+                    <div class="welcome-banner-actions">
+                        <a href="my-learning.html" class="btn btn-secondary btn-sm" style="background: #FFFFFF; color: var(--primary-teal);">
+                            <i class="fas fa-play"></i> Continue Learning
+                        </a>
+                        <a href="courses.html" class="btn btn-outline btn-sm" style="border-color: #FFFFFF; color: #FFFFFF;">
+                            <i class="fas fa-plus"></i> Enroll in New Course
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Cards Grid (4 Cards) -->
+            <section class="analytics-cards-grid">
+                <!-- Card 1: Enrolled Courses -->
+                <div class="analytic-stat-card">
+                    <div class="stat-icon-wrap">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Enrolled Courses</span>
+                        <span class="stat-value" id="statEnrolledCount">3</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Completed Courses -->
+                <div class="analytic-stat-card">
+                    <div class="stat-icon-wrap" style="background: var(--success-light); color: var(--success);">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Completed Courses</span>
+                        <span class="stat-value" id="statCompletedCount">1</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Hours Learned -->
+                <div class="analytic-stat-card">
+                    <div class="stat-icon-wrap" style="background: #E0F2FE; color: #0284C7;">
+                        <i class="far fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Hours Learned</span>
+                        <span class="stat-value" id="statHoursLearned">59.7 hrs</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Learning Progress -->
+                <div class="analytic-stat-card">
+                    <div class="stat-icon-wrap" style="background: var(--warning-light); color: #B45309;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Learning Progress</span>
+                        <span class="stat-value" id="statAvgProgress">62%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Two-Column Grid -->
+            <div class="dashboard-grid-columns">
+                <!-- Left: Continue Learning & Recently Enrolled -->
+                <div>
+                    <!-- Continue Learning Widget -->
+                    <div class="dashboard-panel-card" style="margin-bottom: 2rem;">
+                        <div class="panel-card-header">
+                            <h3 class="panel-card-title">
+                                <i class="fas fa-play-circle" style="color: var(--primary-teal);"></i> Continue Learning
+                            </h3>
+                            <a href="my-learning.html" style="font-size: 0.84rem; color: var(--primary-teal); font-weight: 600;">
+                                View All
+                            </a>
+                        </div>
+                        <div id="continueLearningContainer">
+                            <!-- Injected by js/dashboard.js -->
+                        </div>
+                    </div>
+
+                    <!-- Recently Enrolled Courses List -->
+                    <div class="dashboard-panel-card">
+                        <div class="panel-card-header">
+                            <h3 class="panel-card-title">
+                                <i class="fas fa-history" style="color: var(--primary-teal);"></i> Recently Enrolled Courses
+                            </h3>
+                            <a href="courses.html" style="font-size: 0.84rem; color: var(--primary-teal); font-weight: 600;">
+                                Browse Catalog
+                            </a>
+                        </div>
+                        <div id="recentEnrollmentsList">
+                            <!-- Injected by js/dashboard.js -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Weekly Activity & Recommended -->
+                <div>
+                    <!-- Weekly Learning Activity Chart -->
+                    <div class="dashboard-panel-card" style="margin-bottom: 2rem;">
+                        <div class="panel-card-header">
+                            <h3 class="panel-card-title">
+                                <i class="fas fa-calendar-alt" style="color: var(--primary-teal);"></i> Weekly Activity
+                            </h3>
+                            <span style="font-size: 0.82rem; color: var(--text-secondary);">Hours per day</span>
+                        </div>
+                        <div class="weekly-activity-chart" id="weeklyChartContainer">
+                            <!-- Injected by js/dashboard.js -->
+                        </div>
+                    </div>
+
+                    <!-- Recommended Courses -->
+                    <div class="dashboard-panel-card">
+                        <div class="panel-card-header">
+                            <h3 class="panel-card-title">
+                                <i class="fas fa-sparkles" style="color: var(--secondary-teal);"></i> Recommended for You
+                            </h3>
+                            <a href="courses.html" style="font-size: 0.84rem; color: var(--primary-teal); font-weight: 600;">
+                                More
+                            </a>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;" id="recommendedCoursesContainer">
+                            <!-- Injected by js/dashboard.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Blogs & Knowledge Section (MongoDB Atlas Powered) -->
+            <section class="dashboard-panel-card" id="communityBlogsSection" style="margin-top: 2rem;">
+                <div class="panel-card-header" style="flex-wrap: wrap; gap: 1rem; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <h3 class="panel-card-title" style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem;">
+                            <i class="fas fa-feather-alt" style="color: var(--primary-teal);"></i>
+                            Community Blogs & Articles
+                            <span style="font-size: 0.72rem; background: rgba(8, 126, 139, 0.1); color: var(--primary-teal); padding: 0.2rem 0.55rem; border-radius: 99px; font-weight: 600;">MongoDB Atlas</span>
+                        </h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                            Real-time student & mentor knowledge sharing, discussions, and technical articles.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
+                        <!-- Blog Search Input (Module 04) -->
+                        <div style="position: relative; min-width: 200px; flex: 1; max-width: 320px;">
+                            <i class="fas fa-search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 0.85rem;"></i>
+                            <input type="text" id="blogSearchInput" placeholder="Search blogs by title..." style="width: 100%; padding: 0.5rem 0.85rem 0.5rem 2.1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 0.85rem;">
+                        </div>
+                        <!-- Blog Scope Filter (Module 05: All vs User-specific blogs) -->
+                        <select id="blogScopeFilter" style="padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 0.85rem; font-weight: 500;">
+                            <option value="all">All Community Blogs</option>
+                            <option value="my">My Articles Only</option>
+                        </select>
+                        <!-- Blog Category Filter (Module 04) -->
+                        <select id="blogCategoryFilter" style="padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 0.85rem;">
+                            <option value="All">All Categories</option>
+                            <option value="General">General</option>
+                            <option value="Web Development">Web Development</option>
+                            <option value="Database">Database & Cloud</option>
+                            <option value="Artificial Intelligence">Artificial Intelligence</option>
+                            <option value="Career Tips">Career & Engineering</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" id="btnOpenCreateBlogModal" style="display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;">
+                            <i class="fas fa-pen"></i> Write Post
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Blogs Loading State -->
+                <div id="blogsLoadingSpinner" style="text-align: center; padding: 2rem; color: var(--text-secondary); display: none;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--primary-teal);"></i>
+                    <p style="margin-top: 0.5rem; font-size: 0.88rem;">Connecting to MongoDB Atlas & loading articles...</p>
+                </div>
+
+                <!-- Blogs List Container (Injected by js/dashboard.js) -->
+                <div id="blogsListContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.25rem;">
+                    <!-- Injected dynamically from MongoDB -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Create / Edit Blog Modal -->
+    <div id="blogModal" class="thiran-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="thiran-modal-dialog" style="background: var(--card-bg); border-radius: var(--radius-lg); width: 100%; max-width: 580px; box-shadow: var(--shadow-xl); overflow: hidden; border: 1px solid var(--border-color);">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <h4 id="blogModalTitle" style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-pen-fancy" style="color: var(--primary-teal);"></i>
+                    <span>Create New Blog Post</span>
+                </h4>
+                <button type="button" id="btnCloseBlogModal" style="background: none; border: none; font-size: 1.25rem; color: var(--text-secondary); cursor: pointer;">&times;</button>
+            </div>
+            <form id="blogPostForm" style="padding: 1.5rem;">
+                <input type="hidden" id="blogEditId" value="">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.35rem;">Article Title *</label>
+                    <input type="text" id="blogInputTitle" required placeholder="e.g., Mastering MongoDB Atlas Aggregation Pipelines" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--surface-hover); color: var(--text-main); font-size: 0.9rem;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.35rem;">Category</label>
+                    <select id="blogInputCategory" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--surface-hover); color: var(--text-main); font-size: 0.9rem;">
+                        <option value="General">General</option>
+                        <option value="Web Development">Web Development</option>
+                        <option value="Database">Database & Cloud</option>
+                        <option value="Artificial Intelligence">Artificial Intelligence</option>
+                        <option value="Career Tips">Career & Engineering</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1.25rem;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.35rem;">Article Content *</label>
+                    <textarea id="blogInputContent" required rows="6" placeholder="Write your knowledge, tutorial, or study notes here..." style="width: 100%; padding: 0.75rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--surface-hover); color: var(--text-main); font-size: 0.9rem; font-family: inherit; resize: vertical;"></textarea>
+                </div>
+                <!-- Privacy Setting (Module 05) -->
+                <div style="margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; background: var(--surface-hover); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <input type="checkbox" id="blogInputIsPrivate" style="accent-color: var(--primary-teal); width: 16px; height: 16px; cursor: pointer;">
+                    <label for="blogInputIsPrivate" style="font-size: 0.84rem; color: var(--text-main); cursor: pointer; user-select: none; margin: 0; font-weight: 500;">
+                        <i class="fas fa-lock" style="font-size: 0.78rem; color: var(--text-secondary); margin-right: 0.25rem;"></i>
+                        Private Article (Only visible to you)
+                    </label>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnCancelBlogModal" style="background: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitBlogPost">
+                        <i class="fas fa-paper-plane"></i> Publish to MongoDB
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Blog Details Modal -->
+    <div id="blogDetailModal" class="thiran-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="thiran-modal-dialog" style="background: var(--card-bg); border-radius: var(--radius-lg); width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: var(--shadow-xl); overflow: hidden; border: 1px solid var(--border-color);">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span id="detailBlogCategory" style="font-size: 0.75rem; background: rgba(8, 126, 139, 0.1); color: var(--primary-teal); padding: 0.2rem 0.6rem; border-radius: 99px; font-weight: 600;">General</span>
+                    <span id="detailBlogPrivateBadge" style="display: none; font-size: 0.7rem; background: rgba(220, 38, 38, 0.12); color: #DC2626; padding: 0.18rem 0.5rem; border-radius: 99px; font-weight: 600; align-items: center; gap: 0.25rem;">
+                        <i class="fas fa-lock" style="font-size: 0.65rem;"></i> Private
+                    </span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);" id="detailBlogDate"></span>
+                </div>
+                <button type="button" id="btnCloseBlogDetailModal" style="background: none; border: none; font-size: 1.25rem; color: var(--text-secondary); cursor: pointer;">&times;</button>
+            </div>
+            <div style="padding: 1.5rem; overflow-y: auto; flex: 1;">
+                <h2 id="detailBlogTitle" style="font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem; line-height: 1.3;"></h2>
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                    <img id="detailBlogAuthorAvatar" src="" alt="Author" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+                    <div>
+                        <div id="detailBlogAuthorName" style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);"></div>
+                        <div id="detailBlogAuthorRole" style="font-size: 0.78rem; color: var(--text-secondary);"></div>
+                    </div>
+                </div>
+                <div id="detailBlogContent" style="font-size: 0.95rem; line-height: 1.7; color: var(--text-main); white-space: pre-wrap;"></div>
+            </div>
+            <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <div id="detailModalOwnerActions" style="display: none; gap: 0.5rem; align-items: center;">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnDetailEditBlog" style="color: var(--primary-teal); border-color: var(--primary-teal); font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+                        <i class="fas fa-edit"></i> Edit Article
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnDetailDeleteBlog" style="color: var(--danger); border-color: var(--danger); font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+                        <i class="fas fa-trash-alt"></i> Delete Article
+                    </button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCloseBlogDetailBottom" style="margin-left: auto;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

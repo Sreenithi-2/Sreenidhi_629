@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and manage your student profile, personal information, credentials, and learning progress on THIRAN (திறன்).">
+    <title>Student Profile | THIRAN (திறன்) - Learn. Grow. Shine.</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@500;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/courses.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <!-- Site Header -->
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="brand-titles">
+                    <span class="brand-name">THIRAN <span class="brand-tamil-badge">திறன்</span></span>
+                    <span class="brand-tagline-mini">Learn. Grow. Shine.</span>
+                </div>
+            </a>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="courses.html" class="nav-link">Courses</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="my-learning.html" class="nav-link">My Learning</a>
+                <a href="profile.html" class="nav-link active">Profile</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Profile Page Main Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar Backdrop on Mobile -->
+        <div class="sidebar-overlay"></div>
+
+        <!-- Dashboard Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div>
+                <div class="sidebar-user-card">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80" alt="Student Avatar" class="sidebar-avatar" id="sidebarUserAvatar">
+                    <div class="sidebar-user-meta">
+                        <div class="sidebar-user-name" id="sidebarUserName">Student</div>
+                        <div class="sidebar-user-role"><i class="fas fa-user-graduate"></i> Enrolled Student</div>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav-list">
+                    <a href="dashboard.html" class="sidebar-nav-item">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                    <a href="courses.html" class="sidebar-nav-item">
+                        <i class="fas fa-compass"></i> Explore Courses
+                    </a>
+                    <a href="my-learning.html" class="sidebar-nav-item">
+                        <i class="fas fa-book-reader"></i> My Learning
+                    </a>
+                    <a href="profile.html" class="sidebar-nav-item active">
+                        <i class="fas fa-user-circle"></i> My Profile
+                    </a>
+                    <a href="#settings" class="sidebar-nav-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom-actions">
+                <button class="sidebar-logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Profile Content -->
+        <main class="dashboard-main" id="profileMainView">
+            <button class="mobile-sidebar-toggle-btn" aria-label="Open sidebar menu">
+                <i class="fas fa-bars"></i> Dashboard Menu
+            </button>
+
+            <div class="catalog-header" style="text-align: left; margin-bottom: 2rem;">
+                <span class="section-tag"><i class="fas fa-id-badge"></i> Account Management</span>
+                <h1 class="section-title">Student <span>Profile</span></h1>
+                <p class="section-subtitle" style="margin: 0;">
+                    Manage your personal information, update your security settings, and review your learning credentials.
+                </p>
+            </div>
+
+            <!-- Two Column Profile Layout -->
+            <div class="profile-grid-layout">
+                <!-- Left Column: Student Avatar Card & Stats -->
+                <div class="profile-card-left">
+                    <div class="profile-avatar-wrap">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80" alt="Student Profile Picture" class="profile-avatar-img" id="profileAvatarImg">
+                        <button type="button" class="profile-avatar-edit-btn" id="profileAvatarEditBtn" title="Click to rotate through avatar presets">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+
+                    <h3 class="profile-student-name" id="profileStudentName">Student</h3>
+                    <div class="profile-student-email" id="profileStudentEmail">student@thiran.edu</div>
+
+                    <div class="profile-meta-pills">
+                        <span class="badge badge-primary" id="profileStudentRole">Student</span>
+                        <span class="badge badge-success"><i class="fas fa-check-circle"></i> Verified</span>
+                    </div>
+
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;" id="profileJoinedDate">
+                        Member since January 2026
+                    </div>
+
+                    <!-- Quick Analytics Stats -->
+                    <div class="profile-quick-stats">
+                        <div class="profile-quick-stat-item">
+                            <span class="profile-stat-number" id="profileStatEnrolled">3</span>
+                            <span class="profile-stat-title">Enrolled</span>
+                        </div>
+                        <div class="profile-quick-stat-item">
+                            <span class="profile-stat-number" id="profileStatCompleted" style="color: var(--success);">1</span>
+                            <span class="profile-stat-title">Completed</span>
+                        </div>
+                        <div class="profile-quick-stat-item">
+                            <span class="profile-stat-number" id="profileStatHours" style="color: #0284C7;">59.7</span>
+                            <span class="profile-stat-title">Hours</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Profile Form & Change Password -->
+                <div class="profile-content-right">
+                    <!-- Update Personal Information Form -->
+                    <div class="profile-form-box">
+                        <h3 class="profile-form-title">
+                            <i class="fas fa-user-edit" style="color: var(--primary-teal);"></i> Personal Information
+                        </h3>
+
+                        <form id="editProfileForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="profileInputName" class="form-label">Full Name</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" id="profileInputName" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileInputEmail" class="form-label">Email Address (Read-Only)</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-envelope input-icon"></i>
+                                    <input type="email" id="profileInputEmail" class="form-control" readonly style="opacity: 0.75; cursor: not-allowed;">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileInputPhone" class="form-label">Phone Number</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-phone input-icon"></i>
+                                    <input type="tel" id="profileInputPhone" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileInputBio" class="form-label">Student Bio</label>
+                                <textarea id="profileInputBio" class="form-control" rows="3" style="padding-left: 1rem; resize: vertical;"></textarea>
+                            </div>
+
+                            <div style="margin-top: 0.5rem;">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Profile Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Change Password Form -->
+                    <div class="profile-form-box" id="settings">
+                        <h3 class="profile-form-title">
+                            <i class="fas fa-shield-alt" style="color: var(--primary-teal);"></i> Change Password
+                        </h3>
+
+                        <form id="changePasswordForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="currentPassword" class="form-label">Current Password</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    <input type="password" id="currentPassword" class="form-control" placeholder="Enter current password" required>
+                                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="newPassword" class="form-label">New Password</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-key input-icon"></i>
+                                    <input type="password" id="newPassword" class="form-control" placeholder="Minimum 6 characters" required>
+                                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmNewPassword" class="form-label">Confirm New Password</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-key input-icon"></i>
+                                    <input type="password" id="confirmNewPassword" class="form-control" placeholder="Re-enter new password" required>
+                                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 0.5rem;">
+                                <button type="submit" class="btn btn-outline">
+                                    <i class="fas fa-lock"></i> Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Demo Danger Zone / Reset -->
+                    <div class="profile-form-box" style="border-color: rgba(239, 68, 68, 0.3);">
+                        <h3 class="profile-form-title" style="color: var(--danger);">
+                            <i class="fas fa-exclamation-triangle"></i> Demo Reset Zone
+                        </h3>
+                        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                            Reset all LocalStorage mock data (course progress, demo user profile, lesson completions) back to factory defaults for a fresh demonstration test.
+                        </p>
+                        <button type="button" class="btn btn-sm" id="resetDemoDataBtn" style="background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger);">
+                            <i class="fas fa-redo"></i> Reset Demo Data to Initial State
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
