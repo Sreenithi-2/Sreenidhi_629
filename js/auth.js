@@ -6,10 +6,122 @@
 const API_BASE_URL = 'http://localhost:5000/api';
 
 document.addEventListener('DOMContentLoaded', () => {
+    initAuthSessionGuard();
     initPasswordToggles();
     initLoginForm();
     initRegisterForm();
 });
+
+/**
+ * Determine safe post-login redirect target (defaults to dashboard.html)
+ */
+function getSafeRedirectTarget() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawRedirect = (urlParams.get('redirect') || '').trim();
+    if (!rawRedirect) return 'dashboard.html';
+
+    // Disallow external URLs, protocol-relative URLs, javascript: URIs, or self-redirects to auth pages
+    if (
+        /^(https?:)?\/\//i.test(rawRedirect) ||
+        /^javascript:/i.test(rawRedirect) ||
+        rawRedirect.startsWith('/') ||
+        rawRedirect.toLowerCase().includes('login.html') ||
+        rawRedirect.toLowerCase().includes('register.html')
+    ) {
+        return 'dashboard.html';
+    }
+    return rawRedirect;
+}
+
+/**
+ * Check on login.html page load whether a valid authenticated session already exists.
+ * If already authenticated, redirect to dashboard.html instead of showing the login form.
+ */
+async function initAuthSessionGuard() {
+    const loginForm = document.getElementById('loginForm');
+    if (!loginForm) return;
+
+    const hasLocalSession = typeof hasValidLocalSession === 'function'
+        ? hasValidLocalSession()
+        : Boolean(typeof getCurrentUser === 'function' && getCurrentUser() && typeof getAuthToken === 'function' && getAuthToken());
+
+    if (!hasLocalSession) {
+        // Ensure navbar reflects logged-out guest state if partial keys existed
+        if (typeof initNavbarAuth === 'function') {
+            initNavbarAuth();
+        }
+        return;
+    }
+
+    const token = getAuthToken();
+    const cachedUser = getCurrentUser();
+    const sessionCheckingEl = document.getElementById('authSessionChecking');
+    const authHeaderEl = document.querySelector('.auth-header');
+    const authSwitchEl = document.querySelector('.auth-switch-text');
+    const authNoticeEl = document.querySelector('.auth-demo-notice');
+
+    const toggleFormVisibility = (showChecking) => {
+        loginForm.style.display = showChecking ? 'none' : '';
+        if (authHeaderEl) authHeaderEl.style.display = showChecking ? 'none' : '';
+        if (authSwitchEl) authSwitchEl.style.display = showChecking ? 'none' : '';
+        if (authNoticeEl) authNoticeEl.style.display = showChecking ? 'none' : '';
+        if (sessionCheckingEl) sessionCheckingEl.style.display = showChecking ? 'block' : 'none';
+    };
+
+    // Hide login form immediately while verifying existing session
+    toggleFormVisibility(true);
+
+    const redirectTarget = getSafeRedirectTarget();
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/auth/me`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
+            // Token is invalid, revoked, or user no longer exists -> clear stale session and show login form
+            if (typeof clearAuthSession === 'function') {
+                clearAuthSession();
+            } else {
+                localStorage.removeItem('thiran_current_user');
+                localStorage.removeItem('thiran_auth_token');
+                sessionStorage.clear();
+            }
+            if (typeof initNavbarAuth === 'function') {
+                initNavbarAuth();
+            }
+            toggleFormVisibility(false);
+            return;
+        }
+
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.user) {
+                const resolvedId = data.user.id || data.user._id || cachedUser.id || '';
+                const resolvedName = data.user.full_name || data.user.name || cachedUser.name || data.user.email || '';
+                setCurrentUser({
+                    ...cachedUser,
+                    id: resolvedId,
+                    _id: resolvedId,
+                    name: resolvedName,
+                    full_name: resolvedName,
+                    email: data.user.email || cachedUser.email,
+                    phone: data.user.phone || cachedUser.phone || '',
+                    role: (data.user.role || cachedUser.role || 'student').toLowerCase()
+                });
+            }
+        }
+
+        // Valid session confirmed (or DB temporarily offline with valid non-expired JWT) -> redirect to dashboard
+        window.location.replace(redirectTarget);
+    } catch (_) {
+        // Backend unreachable, but local session has non-expired JWT -> redirect to dashboard
+        window.location.replace(redirectTarget);
+    }
+}
 
 /**
  * Toggle password field visibility (Eye icon)
@@ -84,15 +196,16 @@ function initLoginForm() {
 
             const data = await response.json();
 
-            if (response.ok && data.success) {
-                // Store JWT token
-                if (data.token && typeof setAuthToken === 'function') {
+            if (response.ok && data.success && data.token && data.user) {
+                // Store JWT token and authenticated user session consistently
+                if (typeof setAuthToken === 'function') {
                     setAuthToken(data.token);
+                } else {
+                    localStorage.setItem('thiran_auth_token', data.token);
                 }
 
-                // Format safe user for dashboard
-                const resolvedName = data.user.full_name || data.user.name || 'Student';
                 const resolvedId = data.user.id || data.user._id || '';
+                const resolvedName = data.user.full_name || data.user.name || data.user.email || '';
                 const resolvedRole = (data.user.role || 'student').toLowerCase();
                 const loggedInUser = {
                     id: resolvedId,
@@ -103,20 +216,25 @@ function initLoginForm() {
                     phone: data.user.phone || '',
                     role: resolvedRole,
                     avatar: data.user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(resolvedName)}&background=087E8B&color=fff&size=150`,
-                    joinedDate: new Date(data.user.created_at || Date.now()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-                    bio: 'Enthusiastic student on THIRAN (திறன்). Learning new skills to build the future!',
+                    joinedDate: new Date(data.user.created_at || data.user.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                    bio: data.user.bio || '',
                     weeklyHours: [2.0, 3.5, 1.8, 4.0, 4.5, 3.0, 4.0]
                 };
 
                 setCurrentUser(loggedInUser);
-                showToast(`Welcome back, ${loggedInUser.name}! Redirecting...`, 'success', 2500);
+                if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('thiran:auth-change', { detail: { user: loggedInUser } }));
+                }
+                if (typeof initNavbarAuth === 'function') {
+                    initNavbarAuth();
+                }
 
-                const urlParams = new URLSearchParams(window.location.search);
-                const redirect = urlParams.get('redirect') || 'dashboard.html';
+                showToast(`Welcome back, ${loggedInUser.name}! Redirecting...`, 'success', 2000);
 
+                const redirect = getSafeRedirectTarget();
                 setTimeout(() => {
-                    window.location.href = redirect;
-                }, 1000);
+                    window.location.replace(redirect);
+                }, 400);
             } else {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnHtml;
@@ -125,22 +243,11 @@ function initLoginForm() {
                 showToast(errorMsg, 'error');
             }
         } catch (networkError) {
-            // Graceful fallback to local mock store if backend is offline
-            console.warn('[THIRAN Auth] Backend API unreachable, falling back to local session store:', networkError.message);
-            const result = loginUser(email, password);
-            if (result.success) {
-                showToast(`Welcome back, ${result.user.name}! Redirecting...`, 'success', 2500);
-                const urlParams = new URLSearchParams(window.location.search);
-                const redirect = urlParams.get('redirect') || 'dashboard.html';
-                setTimeout(() => {
-                    window.location.href = redirect;
-                }, 1000);
-            } else {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHtml;
-                showFieldError(passwordInput, result.message);
-                showToast(result.message, 'error');
-            }
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+            const errorMsg = 'Unable to connect to authentication server. Please ensure the backend is running.';
+            showFieldError(passwordInput, errorMsg);
+            showToast(errorMsg, 'error');
         }
     });
 }
@@ -273,22 +380,39 @@ function initRegisterForm() {
 
             const data = await response.json();
 
-            if (response.ok && data.success) {
-                // Auto login to obtain JWT token
-                try {
-                    const loginRes = await fetch(`${API_BASE_URL}/auth/login`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email, password })
-                    });
-                    const loginData = await loginRes.json();
-                    if (loginData.token && typeof setAuthToken === 'function') {
-                        setAuthToken(loginData.token);
-                    }
-                } catch (_) {}
+            if (response.ok && data.success && data.user) {
+                // Auto login to obtain JWT token so session is valid immediately
+                let authToken = data.token || null;
+                if (!authToken) {
+                    try {
+                        const loginRes = await fetch(`${API_BASE_URL}/auth/login`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email, password })
+                        });
+                        const loginData = await loginRes.json();
+                        if (loginRes.ok && loginData.token) {
+                            authToken = loginData.token;
+                        }
+                    } catch (_) {}
+                }
 
-                const resolvedName = data.user.full_name || data.user.name || nameInput.value.trim() || 'Student';
+                if (!authToken) {
+                    showToast('Account created! Please sign in to continue.', 'success', 2500);
+                    setTimeout(() => {
+                        window.location.replace('login.html');
+                    }, 1000);
+                    return;
+                }
+
+                if (typeof setAuthToken === 'function') {
+                    setAuthToken(authToken);
+                } else {
+                    localStorage.setItem('thiran_auth_token', authToken);
+                }
+
                 const resolvedId = data.user.id || data.user._id || '';
+                const resolvedName = data.user.full_name || data.user.name || nameInput.value.trim() || data.user.email || '';
                 const resolvedRole = (data.user.role || 'student').toLowerCase();
                 const registeredUser = {
                     id: resolvedId,
@@ -300,16 +424,23 @@ function initRegisterForm() {
                     role: resolvedRole,
                     avatar: data.user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(resolvedName)}&background=087E8B&color=fff&size=150`,
                     joinedDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-                    bio: 'Enthusiastic student on THIRAN (திறன்). Learning new skills to build the future!',
+                    bio: '',
                     weeklyHours: [1.0, 2.0, 1.5, 3.0, 2.5, 4.0, 3.5]
                 };
 
                 setCurrentUser(registeredUser);
-                showToast(`Welcome to THIRAN (திறன்), ${registeredUser.name}! Your account is ready.`, 'success', 3000);
+                if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('thiran:auth-change', { detail: { user: registeredUser } }));
+                }
+                if (typeof initNavbarAuth === 'function') {
+                    initNavbarAuth();
+                }
+
+                showToast(`Welcome to THIRAN (திறன்), ${registeredUser.name}! Your account is ready.`, 'success', 2500);
 
                 setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 1200);
+                    window.location.replace('dashboard.html');
+                }, 800);
             } else {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnHtml;
@@ -318,26 +449,11 @@ function initRegisterForm() {
                 showToast(errorMsg, 'error');
             }
         } catch (networkError) {
-            // Fallback to local storage if backend offline
-            console.warn('[THIRAN Register] Backend API unreachable, falling back to local session store:', networkError.message);
-            const result = registerUser({
-                name: nameInput.value.trim(),
-                email: email,
-                phone: phone,
-                password: password
-            });
-
-            if (result.success) {
-                showToast(`Welcome to THIRAN (திறன்), ${result.user.name}! Your account is ready.`, 'success', 3000);
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 1200);
-            } else {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHtml;
-                showFieldError(emailInput, result.message);
-                showToast(result.message, 'error');
-            }
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+            const errorMsg = 'Unable to connect to authentication server. Please ensure the backend is running.';
+            showFieldError(emailInput, errorMsg);
+            showToast(errorMsg, 'error');
         }
     });
 }

@@ -94,6 +94,13 @@
 
             <!-- Right Form Section -->
             <div class="auth-form-container">
+                <!-- Active Session Redirect State -->
+                <div id="authSessionChecking" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+                    <i class="fas fa-circle-notch fa-spin" style="font-size: 2rem; color: var(--primary-teal); margin-bottom: 1rem;"></i>
+                    <h2 class="auth-title" style="font-size: 1.35rem; margin-bottom: 0.5rem;">Already Signed In</h2>
+                    <p class="auth-subtitle" style="margin-bottom: 0;">Verifying your session and redirecting to your dashboard...</p>
+                </div>
+
                 <div class="auth-header">
                     <h1 class="auth-title">Student Sign In</h1>
                     <p class="auth-subtitle">Enter your registered email and password to access your dashboard.</p>
@@ -146,9 +153,9 @@
                     Do not have an account yet? <a href="register.html">Create one for free</a>
                 </div>
 
-                <!-- Demonstration Notice -->
+                <!-- Security Notice -->
                 <div class="auth-demo-notice">
-                    <i class="fas fa-info-circle"></i> <strong>Notice:</strong> This is frontend demonstration authentication using LocalStorage for college evaluation.
+                    <i class="fas fa-shield-alt"></i> <strong>Secure Sign In:</strong> Your session is protected using JWT authentication.
                 </div>
             </div>
         </div>

@@ -411,69 +411,13 @@ const DEFAULT_COURSES = [
     }
 ];
 
-// Default demo user
-const DEFAULT_USER = {
-    id: 'usr_thiran_001',
-    name: 'Karthik Raja',
-    email: 'karthik@thiran.edu',
-    phone: '+91 98765 43210',
-    password: 'password123', // Demo authentication only (LocalStorage mock)
-    role: 'Student',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80',
-    joinedDate: 'January 2026',
-    bio: 'Aspiring Full Stack Engineer passionate about building modern web applications, learning system design, and AI integrations.',
-    weeklyHours: [2.5, 3.8, 1.5, 4.2, 5.0, 3.2, 4.5] // Mon-Sun study hours
-};
-
-// Initial Enrollments for Demo Student (makes the dashboard immediately interactive!)
-const DEFAULT_ENROLLMENTS = [
-    {
-        courseId: 'c1',
-        userId: 'usr_thiran_001',
-        enrolledAt: '2026-02-10T10:00:00.000Z',
-        completedLessonIds: ['c1_l1', 'c1_l2', 'c1_l3', 'c1_l4', 'c1_l5'],
-        lastAccessedLessonId: 'c1_l6',
-        progressPercent: 62.5,
-        isCompleted: false,
-        hoursLearned: 26.2
-    },
-    {
-        courseId: 'c2',
-        userId: 'usr_thiran_001',
-        enrolledAt: '2026-01-20T08:30:00.000Z',
-        completedLessonIds: ['c2_l1', 'c2_l2', 'c2_l3', 'c2_l4'],
-        lastAccessedLessonId: 'c2_l4',
-        progressPercent: 100,
-        isCompleted: true,
-        hoursLearned: 28.0,
-        completedAt: '2026-02-05T16:45:00.000Z'
-    },
-    {
-        courseId: 'c5',
-        userId: 'usr_thiran_001',
-        enrolledAt: '2026-02-15T14:15:00.000Z',
-        completedLessonIds: ['c5_l1'],
-        lastAccessedLessonId: 'c5_l2',
-        progressPercent: 25.0,
-        isCompleted: false,
-        hoursLearned: 5.5
-    }
-];
-
 /**
- * Initialize storage with default data if missing
+ * Initialize storage with default course catalog if missing
  */
 function initStorage() {
     if (!localStorage.getItem(STORAGE_KEYS.COURSES)) {
         localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(DEFAULT_COURSES));
     }
-
-    if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([]));
-    }
-
-    // Do NOT automatically log in any default demo user.
-    // Guest users must start logged out with Login/Register buttons.
 
     if (!localStorage.getItem(STORAGE_KEYS.ENROLLMENTS)) {
         localStorage.setItem(STORAGE_KEYS.ENROLLMENTS, JSON.stringify([]));
@@ -519,12 +463,16 @@ function getCurrentUser() {
         const user = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
         if (!user) return null;
         const parsed = JSON.parse(user);
-        if (parsed) {
-            const resolvedName = parsed.name || parsed.full_name || 'Student';
+        if (parsed && (parsed.id || parsed._id || parsed.email)) {
+            const resolvedId = parsed.id || parsed._id || '';
+            const resolvedName = parsed.name || parsed.full_name || parsed.email || '';
+            parsed.id = resolvedId;
+            parsed._id = resolvedId;
             parsed.name = resolvedName;
             parsed.full_name = resolvedName;
+            return parsed;
         }
-        return parsed;
+        return null;
     } catch (e) {
         return null;
     }
@@ -534,10 +482,16 @@ function setCurrentUser(user) {
     if (!user) {
         localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
     } else {
-        const resolvedName = user.name || user.full_name || 'Student';
-        user.name = resolvedName;
-        user.full_name = resolvedName;
-        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+        const resolvedId = user.id || user._id || '';
+        const resolvedName = user.name || user.full_name || user.email || '';
+        const normalizedUser = {
+            ...user,
+            id: resolvedId,
+            _id: resolvedId,
+            name: resolvedName,
+            full_name: resolvedName
+        };
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(normalizedUser));
     }
 }
 
@@ -553,28 +507,83 @@ function setAuthToken(token) {
     }
 }
 
-function logoutUser() {
-    const token = getAuthToken();
+/**
+ * Decode JWT payload safely without external dependencies
+ */
+function parseJwtPayload(token) {
+    if (!token || typeof token !== 'string') return null;
+    try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return null;
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+        const jsonPayload = decodeURIComponent(atob(padded).split('').map(c => {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+    } catch (_) {
+        return null;
+    }
+}
 
-    // 1. Immediately clear all authentication tokens, session data, and stored user information
+/**
+ * Returns true if the token is missing, malformed, or past its expiration time
+ */
+function isTokenExpired(token) {
+    const payload = parseJwtPayload(token);
+    if (!payload) return true;
+    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Clears local authentication session and notifies subscribers
+ */
+function clearAuthSession() {
     localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
     localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
     sessionStorage.clear();
 
-    // 2. Dispatch an auth change event for reactive subscribers (React / custom components)
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
         window.dispatchEvent(new CustomEvent('thiran:auth-change', { detail: { user: null } }));
     }
+}
 
-    // 3. Immediately update the header across the current page to display Login button
+/**
+ * Checks whether both a valid user record and a non-expired JWT token exist locally.
+ * Cleans up partial or expired state automatically so header and guards remain consistent.
+ */
+function hasValidLocalSession() {
+    const user = getCurrentUser();
+    const token = getAuthToken();
+
+    if (!user || !token || isTokenExpired(token)) {
+        if (user || token) {
+            clearAuthSession();
+        }
+        return false;
+    }
+    return true;
+}
+
+function logoutUser() {
+    const token = getAuthToken();
+
+    // 1. Immediately clear all authentication tokens, session data, and stored user information
+    clearAuthSession();
+
+    // 2. Immediately update the header across the current page to display Login button
     if (typeof initNavbarAuth === 'function') {
         initNavbarAuth();
     }
 
-    // 4. Invalidate session on backend asynchronously (if online)
+    // 3. Invalidate session on backend asynchronously (if online)
     if (token) {
         fetch('http://localhost:5000/api/auth/logout', {
             method: 'POST',
+            keepalive: true,
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
@@ -584,7 +593,7 @@ function logoutUser() {
 
     showToast('Logged out successfully. See you soon!', 'info');
 
-    // 5. Redirect to Login page
+    // 4. Redirect to Login page
     setTimeout(() => {
         window.location.href = 'login.html';
     }, 500);
@@ -594,11 +603,10 @@ function logoutUser() {
  * Route protection: redirects unauthenticated users to login.html
  */
 function requireAuth(redirectUrl = 'login.html') {
-    const user = getCurrentUser();
-    const token = getAuthToken();
-    if (!user || !token) {
-        const currentPath = window.location.pathname.split('/').pop() || 'dashboard.html';
-        window.location.href = `${redirectUrl}?redirect=${encodeURIComponent(currentPath)}`;
+    if (!hasValidLocalSession()) {
+        const currentFile = window.location.pathname.split('/').pop() || 'dashboard.html';
+        const currentTarget = currentFile + (window.location.search || '');
+        window.location.href = `${redirectUrl}?redirect=${encodeURIComponent(currentTarget)}`;
         return false;
     }
     return true;
@@ -609,9 +617,10 @@ function requireAuth(redirectUrl = 'login.html') {
  * Refreshes user details dynamically and handles expired/invalid tokens.
  */
 async function verifyUserSession() {
+    if (!hasValidLocalSession()) return null;
+
     const token = getAuthToken();
     const user = getCurrentUser();
-    if (!token || !user) return null;
 
     try {
         const res = await fetch('http://localhost:5000/api/auth/me', {
@@ -621,16 +630,20 @@ async function verifyUserSession() {
             }
         });
 
-        if (res.status === 401 || res.status === 403) {
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
             console.warn('[Session Expired] JWT token is no longer valid or has expired.');
-            logoutUser();
+            clearAuthSession();
+            if (typeof initNavbarAuth === 'function') {
+                initNavbarAuth();
+            }
+            window.location.href = 'login.html';
             return null;
         }
 
         const data = await res.json();
         if (res.ok && data.success && data.user) {
             const apiUser = data.user;
-            const resolvedName = apiUser.full_name || apiUser.name || user.name || 'Student';
+            const resolvedName = apiUser.full_name || apiUser.name || user.name || apiUser.email || '';
             const resolvedId = apiUser.id || apiUser._id || user.id || '';
             const updatedUser = {
                 ...user,
@@ -650,49 +663,6 @@ async function verifyUserSession() {
         console.warn('[Session Verification] Backend offline or unreachable:', e.message);
     }
     return user;
-}
-
-function registerUser(userData) {
-    const users = getUsers();
-    const existing = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
-    if (existing) {
-        return { success: false, message: 'An account with this email address already exists.' };
-    }
-
-    const newUser = {
-        id: 'usr_' + Date.now(),
-        name: userData.name,
-        email: userData.email,
-        phone: userData.phone || '',
-        password: userData.password, // Frontend demo authentication only
-        role: 'Student',
-        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name)}&background=087E8B&color=fff&size=150`,
-        joinedDate: 'November 2026',
-        bio: 'Enthusiastic student on THIRAN (திறன்). Learning new skills to build the future!',
-        weeklyHours: [1.0, 2.0, 1.5, 3.0, 2.5, 4.0, 3.5]
-    };
-
-    users.push(newUser);
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-    setCurrentUser(newUser);
-
-    return { success: true, user: newUser };
-}
-
-function loginUser(email, password) {
-    const users = getUsers();
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
-    
-    if (!user) {
-        return { success: false, message: 'Invalid email address. Please check or register an account.' };
-    }
-    
-    if (user.password !== password) {
-        return { success: false, message: 'Incorrect password. Please try again.' };
-    }
-
-    setCurrentUser(user);
-    return { success: true, user };
 }
 
 function updateUserProfile(updates) {
@@ -728,27 +698,29 @@ function getEnrollments() {
 
 function getUserEnrollments(userId) {
     const all = getEnrollments();
-    const current = userId || (getCurrentUser() ? getCurrentUser().id : null);
+    const currentUser = getCurrentUser();
+    const current = userId || (currentUser ? (currentUser.id || currentUser._id) : null);
     if (!current) return [];
-    return all.filter(e => e.userId === current);
+    return all.filter(e => String(e.userId) === String(current));
 }
 
 function isUserEnrolled(courseId) {
+    if (!hasValidLocalSession()) return false;
     const user = getCurrentUser();
-    if (!user) return false;
-    const enrollments = getUserEnrollments(user.id);
+    const enrollments = getUserEnrollments(user.id || user._id);
     return enrollments.some(e => e.courseId === courseId);
 }
 
 function enrollCourse(courseId) {
-    const user = getCurrentUser();
-    if (!user) {
+    if (!hasValidLocalSession()) {
         showToast('Please log in or create an account to enroll in courses.', 'warning');
         setTimeout(() => {
-            window.location.href = `login.html?redirect=course-details.html?id=${courseId}`;
+            window.location.href = `login.html?redirect=${encodeURIComponent(`course-details.html?id=${courseId}`)}`;
         }, 1200);
         return false;
     }
+
+    const user = getCurrentUser();
 
     if (isUserEnrolled(courseId)) {
         showToast('You are already enrolled in this course! Redirecting to classroom...', 'info');
@@ -857,8 +829,9 @@ function getCourseEnrollment(courseId) {
  * User Analytics Calculator
  */
 function getUserAnalytics(userId) {
-    const user = userId ? getUsers().find(u => u.id === userId) : getCurrentUser();
-    if (!user) {
+    const currentUser = getCurrentUser();
+    const targetUserId = userId || (currentUser ? (currentUser.id || currentUser._id) : null);
+    if (!targetUserId) {
         return {
             enrolledCount: 0,
             completedCount: 0,
@@ -868,7 +841,7 @@ function getUserAnalytics(userId) {
         };
     }
 
-    const enrollments = getUserEnrollments(user.id);
+    const enrollments = getUserEnrollments(targetUserId);
     const enrolledCount = enrollments.length;
     const completedCount = enrollments.filter(e => e.isCompleted || e.progressPercent >= 100).length;
     const inProgressCount = enrolledCount - completedCount;
@@ -974,14 +947,13 @@ function updateThemeToggles(theme) {
     });
 }
 
-// Reset Demo Data Helper (Useful for evaluators & demonstrations)
+// Reset Course & Enrollment Local Data Helper
 function resetDemoData() {
     localStorage.removeItem(STORAGE_KEYS.COURSES);
-    localStorage.removeItem(STORAGE_KEYS.USERS);
-    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
     localStorage.removeItem(STORAGE_KEYS.ENROLLMENTS);
+    localStorage.removeItem(STORAGE_KEYS.LESSON_NOTES);
     initStorage();
-    showToast('Demo data restored to pristine initial state.', 'success');
+    showToast('Course and enrollment local data restored to initial state.', 'success');
     setTimeout(() => {
         window.location.reload();
     }, 1000);

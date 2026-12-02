@@ -21,7 +21,27 @@ window.addEventListener('thiran:auth-change', () => {
 async function syncAuthenticatedUser() {
     if (typeof getAuthToken !== 'function') return;
     const token = getAuthToken();
-    if (!token) return;
+    const isExpired = typeof isTokenExpired === 'function' ? isTokenExpired(token) : false;
+
+    if (!token || isExpired) {
+        if (typeof getCurrentUser === 'function' && (getCurrentUser() || token)) {
+            if (typeof clearAuthSession === 'function') {
+                clearAuthSession();
+            } else {
+                localStorage.removeItem('thiran_current_user');
+                localStorage.removeItem('thiran_auth_token');
+            }
+            initNavbarAuth();
+            if (
+                window.location.pathname.includes('dashboard.html') ||
+                window.location.pathname.includes('profile.html') ||
+                window.location.pathname.includes('my-learning.html')
+            ) {
+                window.location.href = 'login.html';
+            }
+        }
+        return;
+    }
 
     try {
         const response = await fetch('http://localhost:5000/api/auth/me', {
@@ -30,14 +50,22 @@ async function syncAuthenticatedUser() {
             }
         });
 
-        if (response.status === 401) {
-            // Token has been revoked or expired on backend
+        if (response.status === 401 || response.status === 403 || response.status === 404) {
+            // Token has been revoked, invalid, or expired on backend
             console.warn('[THIRAN Auth] Session is no longer valid on backend. Clearing local session.');
-            localStorage.removeItem('thiran_current_user');
-            localStorage.removeItem('thiran_auth_token');
-            sessionStorage.clear();
+            if (typeof clearAuthSession === 'function') {
+                clearAuthSession();
+            } else {
+                localStorage.removeItem('thiran_current_user');
+                localStorage.removeItem('thiran_auth_token');
+                sessionStorage.clear();
+            }
             initNavbarAuth();
-            if (window.location.pathname.includes('dashboard.html') || window.location.pathname.includes('profile.html')) {
+            if (
+                window.location.pathname.includes('dashboard.html') ||
+                window.location.pathname.includes('profile.html') ||
+                window.location.pathname.includes('my-learning.html')
+            ) {
                 window.location.href = 'login.html';
             }
             return;
@@ -46,15 +74,17 @@ async function syncAuthenticatedUser() {
         const data = await response.json();
         if (response.ok && data.success && data.user) {
             const current = getCurrentUser() || {};
-            const fullName = data.user.full_name || current.name || 'Student';
+            const resolvedId = data.user.id || data.user._id || current.id || '';
+            const fullName = data.user.full_name || data.user.name || current.name || data.user.email || '';
             const updatedUser = {
                 ...current,
-                id: data.user.id,
+                id: resolvedId,
+                _id: resolvedId,
                 name: fullName,
                 full_name: fullName,
-                email: data.user.email,
+                email: data.user.email || current.email,
                 phone: data.user.phone || current.phone || '',
-                role: 'Student',
+                role: (data.user.role || current.role || 'student').toLowerCase(),
                 avatar: current.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=087E8B&color=fff&size=150`
             };
             setCurrentUser(updatedUser);
@@ -120,7 +150,10 @@ function initNavbarAuth() {
     const navActions = document.querySelector('.nav-actions');
     if (!navActions) return;
 
-    const currentUser = getCurrentUser();
+    const isAuthenticated = typeof hasValidLocalSession === 'function'
+        ? hasValidLocalSession()
+        : Boolean(typeof getCurrentUser === 'function' && getCurrentUser() && typeof getAuthToken === 'function' && getAuthToken());
+    const currentUser = isAuthenticated ? getCurrentUser() : null;
 
     // Preserve existing theme toggle button
     let themeToggleHtml = `
@@ -130,9 +163,9 @@ function initNavbarAuth() {
     `;
 
     if (currentUser) {
-        // User is logged in
-        const fullName = currentUser.name || currentUser.full_name || 'Student';
-        const firstName = fullName.trim().split(/\s+/)[0] || 'Student';
+        // User is logged in with a valid session
+        const fullName = currentUser.name || currentUser.full_name || currentUser.email || '';
+        const firstName = fullName.trim().split(/\s+/)[0] || fullName;
         const userEmail = currentUser.email || '';
         const avatarUrl = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=087E8B&color=fff`;
         navActions.innerHTML = `
