@@ -1,102 +1,139 @@
 # THIRAN (திறன்) – Online Learning Platform
+
 **Official Tagline: Learn. Grow. Shine.**
 
-> Premier EdTech Platform designed for students to discover industry-vetted courses, develop practical capabilities, track learning progress, and earn verified certifications.
+THIRAN is an online learning platform designed to help students discover courses, develop practical skills, track learning progress, and manage their learning journey.
 
----
+## 🌟 Key Features
 
-## 🌟 Brand Identity
+### Frontend
+- Modern responsive landing page
+- Student registration and login
+- Course catalog with search and filters
+- Course details and enrollment
+- Student dashboard and learning analytics
+- Interactive classroom and lesson progress
+- Student profile management
+- Responsive UI with CSS styling
 
-- **Platform Name:** THIRAN
-- **Tamil Name:** திறன் (Talent, Capability, Skill, Capacity)
-- **Tagline:** *Learn. Grow. Shine.*
-- **Official Color Palette:**
-  - **Primary Teal:** `#087E8B`
-  - **Secondary Teal:** `#14B8A6`
-  - **Light Mint:** `#E9F7F5`
-  - **Background:** `#F5FAF9`
-  - **White:** `#FFFFFF`
-  - **Main Text:** `#1F2937`
-  - **Secondary Text:** `#64748B`
-  - **Success:** `#16A34A`
-- **Typography:** Poppins & Inter via Google Fonts, with Noto Sans Tamil for the Tamil script.
+### Backend
+- Node.js and Express.js REST API
+- Student registration and login
+- JWT-based authentication
+- Password hashing using bcryptjs
+- MongoDB Atlas integration using Mongoose
+- Blog creation, viewing, editing and deletion
+- User-specific blog management
+- Ownership-based authorization
+- Protected API routes
 
----
+## 💻 Technology Stack
 
-## 🚀 Key Features
-
-1. **Eight Interconnected Pages:**
-   - `index.html` – High-converting modern landing page with hero search, categories, featured/trending courses, instructors, testimonials, and why choose THIRAN.
-   - `login.html` – Modern student sign-in with 1-click evaluator quick-fill, show/hide password, and error validation.
-   - `register.html` – Comprehensive student registration with password strength meter and validation.
-   - `courses.html` – Complete catalog with live search, category pills, level filters, price filters, and sorting.
-   - `course-details.html` – Syllabus accordion, outcomes checklist, instructor bio, and instant enrollment.
-   - `dashboard.html` – Responsive sidebar, 4 analytics cards, continue learning widget, weekly activity bar chart, and recent enrollments.
-   - `my-learning.html` – Interactive Classroom player, curriculum sidebar, lesson notes, and completion recalculation.
-   - `profile.html` – Student profile editor, avatar rotation, stats showcase, password changer, and demo data reset.
-
-2. **Technology Stack:**
-   - Pure **HTML5**, **CSS3**, and **Vanilla JavaScript** (No external frameworks like React/Vue).
-   - LocalStorage data persistence for courses, enrollments, user session, notes, and theme.
-   - Full dark/light mode toggle with smooth transitions.
-   - Mobile-first responsive design for 320px, 375px, 425px, 768px, 1024px, and 1440px displays.
-
----
-
-## 💻 Quick Start with VS Code Live Server
-
-1. Open the project folder in **Visual Studio Code**.
-2. Install the **Live Server** extension (by *Ritwick Dey*) if not already installed.
-3. Right-click `index.html` (or `THIRAN/index.html`) and click **"Open with Live Server"**.
-4. The application will launch in your browser at `http://127.0.0.1:5500/THIRAN/index.html`.
-
-### Default Demo Credentials for Evaluation
-- **Email:** `karthik@thiran.edu`
-- **Password:** `password123`
-*(Or click the **"Auto Fill"** button on `login.html`)*
-
----
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Node.js, Express.js |
+| Primary Database | MongoDB Atlas |
+| Secondary Database | MySQL |
+| ODM | Mongoose |
+| Authentication | JWT |
+| Password Security | bcryptjs |
+| API Testing | Node.js test scripts |
 
 ## 📁 Project Structure
 
 ```text
 THIRAN/
-├── index.html              # Home Landing Page
-├── login.html              # Student Login Page
-├── register.html           # Student Registration Page
-├── courses.html            # Course Catalog Page
-├── course-details.html     # Course Details & Syllabus Page
-├── dashboard.html          # Student Analytics Dashboard
-├── my-learning.html        # Interactive Classroom & Enrolled Courses
-├── profile.html            # Student Profile & Settings Page
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── database.sql
+│   ├── package.json
+│   ├── server.js
+│   └── README.md
 ├── css/
-│   ├── style.css           # Global Design System, Navbar, Footer, Toast
-│   ├── auth.css            # Login & Register Split Layouts
-│   ├── courses.css         # Catalog Grid & Course Details Page
-│   └── dashboard.css       # Sidebar, Analytics Cards, Classroom Player
-└── js/
-    ├── storage.js          # LocalStorage Engine, 12 Courses Seed, Analytics
-    ├── main.js             # Global Navbar, Theme Toggle, Mobile Drawer
-    ├── auth.js             # Form Validations, Password Visibility
-    ├── courses.js          # Catalog Filters, Live Search, Details & Enroll
-    ├── dashboard.js        # Analytics Cards, Weekly Bar Chart, Profile Edit
-    └── learning.js         # Classroom Video Player, Lesson Progress & Notes
+├── js/
+├── index.html
+├── login.html
+├── register.html
+├── courses.html
+├── course-details.html
+├── dashboard.html
+├── my-learning.html
+├── profile.html
+└── README.md
 ```
+
+## 🚀 Getting Started
+
+### 1. Clone the frontend repository
+
+```bash
+git clone https://github.com/Sreenithi-2/Sreenidhi_629.git
+```
+
+### 2. Open the project
+
+Open the THIRAN folder in Antigravity or Visual Studio Code.
+
+### 3. Start the frontend
+
+Use the Live Server extension to open `index.html`.
+
+### 4. Configure the backend
+
+Open the backend directory:
+
+```bash
+cd backend
+npm install
+```
+
+Configure your environment variables in `backend/.env` using the provided `.env.example`.
+
+### 5. Start the backend
+
+```bash
+npm run dev
+```
+
+Backend server: `http://localhost:5000`
+
+## 🔐 Security Features
+
+- Password hashing with bcryptjs
+- JWT-based authentication
+- Protected routes
+- Server-side user identity verification
+- Blog ownership authorization
+- Prevention of unauthorized blog modifications
+
+## 🧪 Testing
+
+The project includes automated tests for:
+- User registration and login
+- JWT authentication
+- MongoDB connectivity
+- Blog CRUD operations
+- Blog ownership authorization
+- Security validation
+
+## 🎨 Brand Identity
+
+- **Platform:** THIRAN (திறன்)
+- **Tagline:** Learn. Grow. Shine.
+- **Primary Teal:** `#087E8B`
+- **Secondary Teal:** `#14B8A6`
+- **Typography:** Poppins and Inter
+
+## 🔗 GitHub Repositories
+
+- **Frontend:** https://github.com/Sreenithi-2/Sreenidhi_629
+- **Backend:** https://github.com/Sreenithi-2/THIRAN-BACKEND
 
 ---
 
-## 📋 Comprehensive Testing Checklist
-
-| Test Item | Expected Result | Status |
-|---|---|---|
-| **Theme Toggle** | Switches between light and dark mode across all 8 pages | ✅ Verified |
-| **Mobile Drawer** | Hamburger menu opens and closes smoothly with backdrop click | ✅ Verified |
-| **Catalog Search** | Filters courses in real-time by title, topic, or instructor | ✅ Verified |
-| **Category Filter** | Filters catalog by Web Dev, AI, Data Science, Python, etc. | ✅ Verified |
-| **Course Details** | Dynamically loads course data via `?id=...`, accordion expands | ✅ Verified |
-| **Enrollment Action** | Adds course to user's LocalStorage and directs to classroom | ✅ Verified |
-| **Classroom Player** | Video playback controls, previous/next lesson switching | ✅ Verified |
-| **Lesson Completion** | Progress percentage updates immediately and persists | ✅ Verified |
-| **Profile Update** | Updates name, phone, bio, and changes avatar | ✅ Verified |
-| **Responsive Layout** | Flawless display from 320px mobile to 1440px desktop | ✅ Verified |
-# Sreenidhi_629
+**THIRAN – Learn. Grow. Shine.**
