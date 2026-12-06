@@ -44,7 +44,7 @@ async function syncAuthenticatedUser() {
     }
 
     try {
-        const response = await fetch('http://localhost:5000/api/auth/me', {
+        const response = await fetch(`${THIRAN_CONFIG.AUTH_API_URL}/me`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }

@@ -538,7 +538,7 @@ function initResetDataButton() {
  * Complete CRUD: Create, Read, Update, Delete
  * ==========================================================================
  */
-const BLOG_API_URL = 'http://localhost:5000/api/blogs';
+const BLOG_API_URL = THIRAN_CONFIG.BLOG_API_URL;
 
 function initCommunityBlogs(currentUser) {
     const blogsSection = document.getElementById('communityBlogsSection');
@@ -731,7 +731,7 @@ function initCommunityBlogs(currentUser) {
             console.warn('[Fetch Blogs Warning] Backend API offline or unreachable:', err.message);
             listContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-secondary); background: var(--surface-hover); border-radius: var(--radius-md);">
                 <i class="fas fa-database" style="font-size: 1.5rem; color: var(--primary-teal); margin-bottom: 0.5rem;"></i>
-                <p>MongoDB Backend connecting... Start the backend on port 5000 to view community articles.</p>
+                <p>MongoDB Backend is currently unreachable. Please check your backend connection to view community articles.</p>
             </div>`;
         } finally {
             if (loadingSpinner) loadingSpinner.style.display = 'none';

@@ -581,7 +581,7 @@ function logoutUser() {
 
     // 3. Invalidate session on backend asynchronously (if online)
     if (token) {
-        fetch('http://localhost:5000/api/auth/logout', {
+        fetch(`${THIRAN_CONFIG.AUTH_API_URL}/logout`, {
             method: 'POST',
             keepalive: true,
             headers: {
@@ -623,7 +623,7 @@ async function verifyUserSession() {
     const user = getCurrentUser();
 
     try {
-        const res = await fetch('http://localhost:5000/api/auth/me', {
+        const res = await fetch(`${THIRAN_CONFIG.AUTH_API_URL}/me`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`

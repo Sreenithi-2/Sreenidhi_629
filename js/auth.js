@@ -3,7 +3,7 @@
  * Handles Student Login, Registration, Form Validations, and Password Visibility.
  */
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = THIRAN_CONFIG.API_BASE_URL;
 
 document.addEventListener('DOMContentLoaded', () => {
     initAuthSessionGuard();
@@ -145,6 +145,39 @@ function initPasswordToggles() {
 
 
 /**
+ * Safely parse API JSON responses, handling non-JSON gateway/cold-start responses gracefully.
+ */
+async function parseApiResponse(response) {
+    const contentType = (response.headers && response.headers.get && response.headers.get('content-type')) || '';
+    if (contentType.includes('application/json')) {
+        try {
+            return await response.json();
+        } catch (_) {}
+    }
+
+    try {
+        const text = await response.text();
+        if (text) {
+            try {
+                return JSON.parse(text);
+            } catch (_) {}
+        }
+    } catch (_) {}
+
+    if (response.status >= 502 && response.status <= 504) {
+        return {
+            success: false,
+            message: `Authentication service is waking up or temporarily unavailable (HTTP ${response.status}). Please try again in a few seconds.`
+        };
+    }
+
+    return {
+        success: false,
+        message: `Unexpected server response (HTTP ${response.status}). Please try again.`
+    };
+}
+
+/**
  * Handle Login Form Submission & Validation
  */
 function initLoginForm() {
@@ -194,7 +227,7 @@ function initLoginForm() {
                 body: JSON.stringify({ email, password })
             });
 
-            const data = await response.json();
+            const data = await parseApiResponse(response);
 
             if (response.ok && data.success && data.token && data.user) {
                 // Store JWT token and authenticated user session consistently
@@ -238,15 +271,20 @@ function initLoginForm() {
             } else {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnHtml;
-                const errorMsg = data.message || 'Invalid email or password.';
-                showFieldError(passwordInput, errorMsg);
+                const errorMsg = (data && data.message)
+                    ? data.message
+                    : (response.status === 503
+                        ? 'Service temporarily unavailable. Please try again shortly.'
+                        : 'Invalid email or password.');
+                if (response.status !== 503) {
+                    showFieldError(passwordInput, errorMsg);
+                }
                 showToast(errorMsg, 'error');
             }
         } catch (networkError) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHtml;
-            const errorMsg = 'Unable to connect to authentication server. Please ensure the backend is running.';
-            showFieldError(passwordInput, errorMsg);
+            const errorMsg = 'Unable to connect to authentication server. If the backend is starting up, please wait a few seconds and try again.';
             showToast(errorMsg, 'error');
         }
     });
@@ -378,7 +416,7 @@ function initRegisterForm() {
                 })
             });
 
-            const data = await response.json();
+            const data = await parseApiResponse(response);
 
             if (response.ok && data.success && data.user) {
                 // Auto login to obtain JWT token so session is valid immediately
@@ -390,7 +428,7 @@ function initRegisterForm() {
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ email, password })
                         });
-                        const loginData = await loginRes.json();
+                        const loginData = await parseApiResponse(loginRes);
                         if (loginRes.ok && loginData.token) {
                             authToken = loginData.token;
                         }
@@ -444,15 +482,16 @@ function initRegisterForm() {
             } else {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnHtml;
-                const errorMsg = data.message || 'Registration failed. Please try again.';
-                showFieldError(emailInput, errorMsg);
+                const errorMsg = (data && data.message) ? data.message : 'Registration failed. Please try again.';
+                if (response.status !== 503) {
+                    showFieldError(emailInput, errorMsg);
+                }
                 showToast(errorMsg, 'error');
             }
         } catch (networkError) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHtml;
-            const errorMsg = 'Unable to connect to authentication server. Please ensure the backend is running.';
-            showFieldError(emailInput, errorMsg);
+            const errorMsg = 'Unable to connect to authentication server. If the backend is starting up, please wait a few seconds and try again.';
             showToast(errorMsg, 'error');
         }
     });
